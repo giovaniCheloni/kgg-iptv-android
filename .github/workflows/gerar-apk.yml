@@ -1,0 +1,31 @@
+name: Gerar APK do KGG Iptv
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair o projeto enviado em .zip (se houver)
+        run: |
+          mkdir -p projeto
+          for z in *.zip; do if [ -f "$z" ]; then unzip -oq "$z" -d projeto; fi; done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Compilar o app
+        run: |
+          S=$(find . -name settings.gradle.kts -not -path "./.git/*" | head -1)
+          echo "Projeto encontrado em: $S"
+          cd "$(dirname "$S")"
+          gradle assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KGG-Iptv-apk
+          path: "**/app-debug.apk"
