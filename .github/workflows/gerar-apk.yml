@@ -30,5 +30,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: KGG-Iptv-apk
-          path: "**/app-debug.apk"
- 
+          path: "**/app-*-debug.apk"
