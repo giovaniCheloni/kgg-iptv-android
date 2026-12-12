@@ -64,12 +64,21 @@ O mesmo código gera **dois APKs** (Gradle *product flavors*), cada um com layou
 | Arquivo | `app-celular-debug.apk` | `app-tv-debug.apk` |
 | Pacote (`applicationId`) | `br.kgg.iptv` | `br.kgg.iptv.tv` |
 | Nome no aparelho | KGG Iptv | KGG Iptv TV |
-| Menu | Barra **embaixo** (retrato) ou lateral (paisagem) | Barra **lateral** |
-| Painel de vídeo | **Rola** junto com a página | **Fixo** no topo (Filmes/Séries/TV/Jogos) |
+| Menu | Barra **embaixo** (retrato) ou lateral (paisagem) | Barra **lateral colada na borda esquerda**, tela inteira aproveitada |
+| Painel de vídeo | **Rola** junto com a página | **Compacto** e fixo no topo de Filmes/Séries/Jogos; **removido** na aba TV |
+| Zoom | Padrão do aparelho | Tela desenhada em 1440 px de largura (um pouco menor, cabe mais conteúdo) |
 | Comandos | Toque | Controle remoto: setas + OK + Voltar |
 | Ícone de lançamento | Launcher | Leanback (aparece na tela inicial da TV) |
 
 Os dois podem ficar instalados ao mesmo tempo.
+
+### Layout da TV (v2.14+)
+
+- **Barra lateral encostada na esquerda** e conteúdo ocupando o resto da tela, como no app para Windows.
+- **Zoom reduzido**: a tela é desenhada em 1440 px de largura, então cabem mais cards e a leitura fica melhor à distância.
+- **Foco visível sem cortar margens**: o card selecionado ganha uma moldura branca *por dentro* da capa (não aumenta de tamanho), o título fica em negrito e a rolagem mantém sempre uma folga para as bordas.
+- **Painéis menores** em Filmes, Séries e Jogos e **sem painel na aba TV**, para sobrar espaço de escolha.
+- **Painéis iniciais**: Filmes e Séries abrem com um link do YouTube definido no código (`kgg-late.js`, no final do arquivo) — troque as duas URLs para mudar o conteúdo padrão.
 
 ## Telas do aplicativo
 
@@ -133,6 +142,8 @@ Mesma estrutura de Filmes; ao abrir uma série você escolhe temporada e episód
 ### 6. TV ao vivo
 
 Categorias e lista de canais com **programação atual (EPG)** e barra de progresso quando o provedor informa.
+Na TV a aba não tem painel de vídeo: a lista ocupa a tela inteira e o app **lembra a última categoria** e mostra o
+botão **⏮ último canal** no topo. Ao deixar o foco num canal por ~0,4 s, o app já **pré-carrega** o endereço dele para abrir mais rápido.
 
 <p align="center">
   <img src="docs/celular-6-tv.jpg" width="230" alt="TV no celular">
@@ -140,10 +151,19 @@ Categorias e lista de canais com **programação atual (EPG)** e barra de progre
   <img src="docs/tv-6-tv.jpg" width="520" alt="TV na TV">
 </p>
 
+#### Botão "Voltar ao topo" (TV)
+
+<p align="center">
+  <img src="docs/tv-9-topo.jpg" width="520" alt="Botão Voltar ao topo na TV">
+</p>
+
+O botão translúcido usa as cores do tema escolhido e fica "vivo" (cor cheia) quando selecionado.
+
 ### 7. Jogos do Dia
 
 Jogo em destaque (responsivo em retrato e paisagem), navegação por data, filtros por esporte e a indicação de
 **onde assistir**, com atalhos para procurar o canal na sua lista.
+Na TV, ao apertar **OK** em um jogo o foco já vai para o primeiro canal de "Procurar nos seus canais" e, na tela do jogo, só esses botões são selecionáveis; ↓ percorre todos os esportes até o fim da página.
 
 <p align="center">
   <img src="docs/celular-7-jogos.jpg" width="230" alt="Jogos no celular">
@@ -172,6 +192,15 @@ O vídeo abre no **player nativo do Android (ExoPlayer)**, em tela cheia. Toque 
 - **Esticar** — deforma a imagem para ocupar tudo.
 
 A escolha fica salva. Em canais ao vivo, **↑ / ↓** (ou **CH+ / CH−**) trocam de canal; filmes e episódios retomam de onde você parou.
+
+**Controles do player (TV):** somem sozinhos 10 s depois da última tecla, e o canal ao vivo começa sem exibi-los.
+
+**Trocar de canal assistindo (TV):** com os controles ocultos, aperte **←** para abrir, por cima do vídeo (translúcido), a tela de
+**categorias + canais** — o canal atual continua passando por baixo. **OK** em uma categoria mostra os canais dela; **OK** em um canal
+troca e fecha a lista. **→** (na coluna de canais) ou **Voltar** fecham sem trocar; a lista também fecha sozinha após 10 s.
+
+**Abertura mais rápida:** o player aceita quadros sem marca IDR (comuns em TS de IPTV), usa buffer inicial pequeno, tempos de espera
+menores e, se o canal não começar em 15 s, tenta sozinho outro *User-Agent* e depois http↔https.
 
 ## Como usar
 
@@ -311,7 +340,10 @@ gradle assembleTvDebug        # só o da TV
 | ← ↑ → ↓ | Move o foco entre botões, cards e campos |
 | **OK / Enter** | Abre o item; em campo de texto, abre o teclado |
 | **Enter** (digitando) | Fecha o teclado e vai ao próximo campo |
-| **Voltar** | Fecha painel/diálogo → volta ao Início → sai do app |
+| **Voltar** | Fecha painel/diálogo → (página rolada) volta ao topo → foco na barra lateral → pergunta *"Deseja realmente sair?"* |
+| ↑ (card selecionado) | Vai direto à **estrela** de favoritar; **OK** favorita, nova ↑ sobe para o card de cima |
+| ← (no vídeo ao vivo) | Abre a tela de canais por cima do vídeo |
+| Botão **⬆ Voltar ao topo** | Aparece no canto inferior direito quando a página está rolada; alcance-o com ↓/→ no fim da lista ou use **Voltar** |
 | ↑ / ↓ ou CH+ / CH− (no vídeo) | Troca de canal ao vivo |
 | Menu / Info / Vermelho / Legendas (no vídeo) | Alterna a proporção da tela |
 
